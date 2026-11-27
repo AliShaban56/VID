@@ -106,14 +106,14 @@ async function callTool(name, args) {
       const { data: imageData } = await agnesRequest(db, "/v1/images/generations", { model: "agnes-image-2.5-flash", prompt: args.prompt.trim(), n: 1, size: ratio === "16:9" ? "1792x1024" : ratio === "1:1" ? "1024x1024" : "1024x1792", extra_body: { ratio, response_format: "url" } });
       const imageUrl = imageData.data?.[0]?.url || imageData.data?.[0]?.image_url || imageData.image_url || imageData.url;
       if (!imageUrl || !String(imageUrl).startsWith("https://")) throw new Error("Image generation did not return a public HTTPS URL.");
-      const { data: videoData, keyId } = await agnesRequest(db, "/v1/videos", { model: "agnes-video-2.5-flash", prompt: args.prompt.trim(), mode: "keyframe", first_frame: imageUrl, seconds: "8", size: "720P", aspect_ratio: ratio, n: 1 });
+      const { data: videoData, keyId } = await agnesRequest(db, "/v1/videos", { model: "agnes-video-2.5-flash", prompt: args.prompt.trim(), mode: "keyframe", first_frame: imageUrl, seconds: "8", size: "720P", n: 1 });
       const taskId = videoData.video_id || videoData.id || videoData.task_id || videoData.data?.video_id || videoData.data?.id || videoData.data?.task_id;
       if (!taskId) throw new Error("Video generation did not return a task ID.");
       return textResult({ taskId: String(taskId), imageUrl, state: "processing", model: "agnes-video-2.5-flash", provider: "Agnes AI", keyId });
     }
     if (name === "hekaya_generate_video") {
       if (!valid(args.prompt, 4000) || !valid(args.imageUrl, 2000) || !/^https:\/\//i.test(args.imageUrl)) throw new Error("prompt and a public HTTPS imageUrl are required.");
-      const { data, keyId } = await agnesRequest(db, "/v1/videos", { model: "agnes-video-2.5-flash", prompt: args.prompt.trim(), mode: "keyframe", first_frame: args.imageUrl, seconds: "8", size: "720P", aspect_ratio: "9:16", n: 1 });
+      const { data, keyId } = await agnesRequest(db, "/v1/videos", { model: "agnes-video-2.5-flash", prompt: args.prompt.trim(), mode: "keyframe", first_frame: args.imageUrl, seconds: "8", size: "720P", n: 1 });
       const videoId = data.video_id || data.id || data.task_id || data.data?.video_id || data.data?.id || data.data?.task_id;
       if (!videoId) throw new Error("Agnes AI did not return a video task ID.");
       return textResult({ taskId: String(videoId), videoId: String(videoId), model: "agnes-video-2.5-flash", provider: "Agnes AI", keyId });
