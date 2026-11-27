@@ -279,7 +279,7 @@ async function handleApi(req, res, url) {
   if (agentAuthorized && req.method === "GET" && url.pathname === "/api/agent/status") return json(res, 200, { ok: true, service: "Hekaya Studio Agent Control", version: 1, capabilities: ["episode-draft-storage", "episode-listing", "agnes-video-generation", "agnes-job-status", "kie-video-generation", "kie-job-status"], timezone: "Africa/Cairo" });
   if (agentAuthorized && req.method === "POST" && url.pathname === "/api/agent/agnes/videos") {
     const body=await readBody(req); if(!validText(body.prompt,4000)||typeof body.imageUrl!=="string"||!body.imageUrl.startsWith("https://"))return json(res,400,{error:"Prompt and HTTPS imageUrl are required."});
-    try{const {data}=await agnesRequest("/v1/videos",{model:"agnes-video-2.5-flash",prompt:body.prompt.trim(),mode:"keyframe",first_frame:body.imageUrl,seconds:"8",size:"720P",aspect_ratio:"9:16",n:1});const videoId=data.video_id||data.id||data.task_id||data.data?.video_id||data.data?.id||data.data?.task_id;if(!videoId)return json(res,502,{error:"Agnes response missing task ID."});return json(res,202,{videoId:String(videoId),model:"agnes-video-2.5-flash"});}catch(error){return json(res,error.status||502,{error:error.message});}
+    try{const {data}=await agnesRequest("/v1/videos",{model:"agnes-video-2.5-flash",prompt:body.prompt.trim(),mode:"keyframe",first_frame:body.imageUrl,seconds:"8",size:"720P",n:1});const videoId=data.video_id||data.id||data.task_id||data.data?.video_id||data.data?.id||data.data?.task_id;if(!videoId)return json(res,502,{error:"Agnes response missing task ID."});return json(res,202,{videoId:String(videoId),model:"agnes-video-2.5-flash"});}catch(error){return json(res,error.status||502,{error:error.message});}
   }
   if (agentAuthorized && req.method === "GET" && url.pathname === "/api/agent/agnes/jobs") {
     const videoId=url.searchParams.get("videoId");if(!validText(videoId,200))return json(res,400,{error:"Invalid task ID."});
@@ -425,7 +425,7 @@ async function handleApi(req, res, url) {
     const body = await readBody(req);
     if (!validText(body.prompt, 4000) || typeof body.imageUrl !== "string" || !body.imageUrl.startsWith("https://")) return json(res, 400, { error: "نحتاج وصف الفيديو ورابط الصورة." });
     try {
-      const { data, keyId } = await agnesRequest("/v1/videos", { model: "agnes-video-2.5-flash", prompt: body.prompt.trim(), mode: "keyframe", first_frame: body.imageUrl, seconds: "8", size: "720P", aspect_ratio: "9:16", n: 1 });
+      const { data, keyId } = await agnesRequest("/v1/videos", { model: "agnes-video-2.5-flash", prompt: body.prompt.trim(), mode: "keyframe", first_frame: body.imageUrl, seconds: "8", size: "720P", n: 1 });
       const videoId = data.video_id || data.id || data.task_id || data.data?.video_id || data.data?.id || data.data?.task_id;
       if (!videoId) return json(res, 502, { error: "Agnes لم ترجع رقم مهمة فيديو." });
       return json(res, 202, { videoId: String(videoId), model: "agnes-video-2.5-flash", provider: "Agnes AI", keyId });
